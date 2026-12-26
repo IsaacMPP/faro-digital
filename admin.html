@@ -3,172 +3,317 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#040914" />
-  <title>Panel Admin | Faro Digital</title>
+  <meta name="theme-color" content="#050816" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Faro Studio | Panel de Administración</title>
   <link rel="icon" type="image/png" href="assets/logos/logo_ja_outlined.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="admin.css?v=1.1" />
+  <link rel="stylesheet" href="admin.css?v=2.0" />
 </head>
 <body>
-  <div class="bg-layer" aria-hidden="true"></div>
+  <div class="studio-bg" aria-hidden="true"></div>
 
-  <!-- PANTALLA PIN -->
-  <section id="pin-screen" class="pin-screen">
-    <div class="pin-card">
-      <div class="pin-icon" aria-hidden="true">✦</div>
-      <p class="eyebrow">ADMINISTRACIÓN DE RECURSOS</p>
-      <h1 data-bind="brandName">Faro Digital</h1>
-      <p class="pin-sub">Ingresa tu PIN para subir, editar o administrar los recursos del portal.</p>
+  <!-- ============================================================
+       PANTALLA DE ACCESO BLINDADO (USUARIO + CONTRASEÑA SHA-256)
+       ============================================================ -->
+  <section id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-shield" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z" />
+          <path d="M9.5 12l1.8 1.8 3.5-3.8" />
+        </svg>
+      </div>
+      <span class="login-kicker">ACCESO PROTEGIDO • SHA-256</span>
+      <h1>Faro Digital Studio</h1>
+      <p class="login-sub">Inicia sesión con tu usuario y contraseña de administrador.</p>
 
-      <form id="pin-form" class="pin-form" novalidate>
-        <label for="pin-input">PIN de Administrador</label>
-        <input type="password" id="pin-input" inputmode="numeric" placeholder="••••" maxlength="12" autocomplete="off" required />
-        <span id="pin-error" class="pin-error" role="alert"></span>
-        <button type="submit" class="btn-gold">Entrar al Panel</button>
+      <form id="login-form" class="login-form" novalidate>
+        <div class="field">
+          <label for="login-user">Usuario</label>
+          <input type="text" id="login-user" autocomplete="username" placeholder="Tu usuario" required />
+        </div>
+
+        <div class="field">
+          <label for="login-pass">Contraseña</label>
+          <div class="pass-wrap">
+            <input type="password" id="login-pass" autocomplete="current-password" placeholder="••••••••••••" required />
+            <button type="button" id="toggle-pass-btn" class="pass-eye" aria-label="Mostrar u ocultar contraseña">👁</button>
+          </div>
+        </div>
+
+        <div id="login-error" class="login-error" role="alert"></div>
+
+        <button type="submit" id="login-submit-btn" class="btn-gradient full">Iniciar Sesión</button>
       </form>
 
-      <a href="index.html" class="back-link">← Volver al portal</a>
+      <a href="index.html" class="back-link">← Volver al portal público</a>
     </div>
   </section>
 
-  <!-- PANEL PRINCIPAL -->
-  <div id="admin-app" class="admin-app hidden">
-    <header class="admin-header">
-      <div class="header-inner">
-        <div class="header-title">
-          <span class="beacon-dot">✦</span>
-          <div>
-            <h1>Panel Admin — <span data-bind="brandName">Faro Digital</span></h1>
-            <p>Gestiona cantos tema, programas, juegos bíblicos y sugerencias de los jóvenes</p>
-          </div>
-        </div>
-        <div class="header-actions">
-          <span id="sync-badge" class="sync-badge sync-local">Modo Local</span>
-          <a href="index.html" class="btn-outline">Ver Portal</a>
-          <button type="button" id="logout-btn" class="btn-outline">Salir</button>
+  <!-- ============================================================
+       DASHBOARD STUDIO PRO (SIDEBAR + VISTAS + EDITOR LIVE PREVIEW)
+       ============================================================ -->
+  <div id="studio-shell" class="studio-shell hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="s-mark">✦</span>
+        <div>
+          <strong data-bind="brandName">Faro Digital</strong>
+          <small>Studio Admin</small>
         </div>
       </div>
-    </header>
 
-    <main class="admin-main">
-      <div id="cloud-notice" class="cloud-notice hidden">
-        <strong>Modo Local activo:</strong> Los recursos que agregues aquí se guardan en este navegador. Para que se publiquen en vivo para <em>todos</em> los jóvenes desde cualquier celular, conecta <code>google-apps-script.gs</code> en Google Sheets y pega la URL <code>/exec</code> en <code>backendUrl</code> dentro de <code>site-config.js</code>.
+      <nav class="side-nav" aria-label="Menú administrador">
+        <button type="button" class="side-btn active" data-view="overview">
+          <span>📊</span> Resumen General
+        </button>
+        <button type="button" class="side-btn" data-view="resources">
+          <span>📚</span> Recursos <em id="nav-res-count">0</em>
+        </button>
+        <button type="button" class="side-btn" data-view="suggestions">
+          <span>💡</span> Sugerencias <em id="nav-sug-count">0</em>
+        </button>
+        <button type="button" class="side-btn" data-view="security">
+          <span>🔐</span> Seguridad y Nube
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="sync-status" class="sync-pill local">● Modo Local</div>
+        <a href="index.html" class="side-link" target="_blank" rel="noopener">Abrir portal público ↗</a>
+        <button type="button" id="logout-btn" class="side-logout">Cerrar sesión</button>
       </div>
+    </aside>
 
-      <!-- Pestañas principales -->
-      <div class="main-tabs">
-        <button type="button" class="mtab active" data-mtab="resources">📚 Recursos (<span id="count-res">0</span>)</button>
-        <button type="button" class="mtab" data-mtab="suggestions">💡 Sugerencias (<span id="count-sug">0</span>)</button>
-      </div>
+    <!-- Workspace Principal -->
+    <div class="workspace">
+      <header class="ws-topbar">
+        <div>
+          <h2 id="ws-title">Resumen General</h2>
+          <p id="ws-sub">Control central de tus cantos, apps, juegos y sugerencias</p>
+        </div>
+        <div class="ws-actions">
+          <button type="button" id="refresh-all-btn" class="btn-ghost">↻ Sincronizar</button>
+          <button type="button" id="new-resource-btn" class="btn-gradient">+ Nuevo Recurso</button>
+        </div>
+      </header>
 
-      <!-- VISTA 1: RECURSOS -->
-      <section id="view-resources" class="admin-grid">
-        <!-- Formulario Crear / Editar -->
-        <div class="card form-card">
-          <div class="card-head">
-            <h2 id="form-heading">Publicar Nuevo Recurso</h2>
-            <button type="button" id="cancel-edit-btn" class="btn-text hidden">Cancelar edición</button>
+      <div class="ws-body">
+
+        <!-- VISTA 1: RESUMEN GENERAL -->
+        <section id="view-overview" class="view-panel">
+          <div class="kpi-row">
+            <article class="kpi-box k-cyan">
+              <span>Total de Recursos</span>
+              <strong id="kpi-total">0</strong>
+              <small>Publicados en el catálogo</small>
+            </article>
+            <article class="kpi-box k-gold">
+              <span>Recursos Destacados</span>
+              <strong id="kpi-featured">0</strong>
+              <small>Visibles en portada principal</small>
+            </article>
+            <article class="kpi-box k-green">
+              <span>En Venta / Pro</span>
+              <strong id="kpi-sale">0</strong>
+              <small>Productos con botón de compra</small>
+            </article>
+            <article class="kpi-box k-indigo">
+              <span>Sugerencias</span>
+              <strong id="kpi-sug">0</strong>
+              <small>Ideas enviadas por jóvenes</small>
+            </article>
           </div>
 
-          <form id="resource-form" class="res-form" novalidate>
-            <input type="hidden" id="res-id" />
-
-            <div class="field">
-              <label for="res-title">Título del recurso *</label>
-              <input type="text" id="res-title" placeholder="Ej. Discípulo 13 — Canto Tema HD" maxlength="90" required />
+          <div class="overview-grid">
+            <div class="panel-box">
+              <h3>Distribución por Categoría</h3>
+              <div id="category-bars" class="cat-bars"></div>
             </div>
 
-            <div class="field-row">
-              <div class="field">
-                <label for="res-cat">Categoría *</label>
-                <select id="res-cat">
-                  <option value="cantos">🎵 Cantos Tema</option>
-                  <option value="apps">💻 Apps y Programas</option>
-                  <option value="juegos">🎮 Juegos Bíblicos</option>
-                  <option value="clubes">🏕️ Clubes e Invitaciones</option>
-                  <option value="multimedia">🎨 Multimedia</option>
-                </select>
+            <div class="panel-box">
+              <h3>Pendientes de agregar enlace</h3>
+              <p class="panel-hint">Recursos creados que todavía no tienen URL de Google Drive o YouTube.</p>
+              <div id="missing-links-list" class="mini-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 2: GESTOR DE RECURSOS -->
+        <section id="view-resources" class="view-panel hidden">
+          <div class="res-toolbar">
+            <input type="search" id="admin-search" placeholder="Buscar por título, categoría o precio..." />
+            <select id="admin-cat-filter">
+              <option value="all">Todas las categorías</option>
+              <option value="cantos">🎵 Cantos Tema</option>
+              <option value="apps">💻 Apps y Programas</option>
+              <option value="juegos">🎮 Juegos Bíblicos</option>
+              <option value="clubes">🏕️ Clubes</option>
+              <option value="multimedia">🎨 Multimedia</option>
+            </select>
+          </div>
+
+          <div id="admin-res-grid" class="admin-res-grid"></div>
+        </section>
+
+        <!-- VISTA 3: SUGERENCIAS -->
+        <section id="view-suggestions" class="view-panel hidden">
+          <div class="panel-box">
+            <h3>Buzón de Sugerencias de la Comunidad</h3>
+            <p class="panel-hint">Aquí aparecen las peticiones que los jóvenes envían desde la sección «Pedir Recurso».</p>
+            <div id="admin-sug-list" class="sug-list"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 4: SEGURIDAD Y NUBE -->
+        <section id="view-security" class="view-panel hidden">
+          <div class="overview-grid">
+            <div class="panel-box">
+              <h3>Cambiar Usuario o Contraseña (SHA-256)</h3>
+              <p class="panel-hint">
+                Tu contraseña nunca se guarda en texto plano. Genera aquí el hash cifrado y pégalo en <code>adminAuthHash</code> dentro de <code>site-config.js</code> (y en <code>google-apps-script.gs</code>).
+              </p>
+              <form id="hash-gen-form" class="stack-form">
+                <div class="field">
+                  <label for="new-user">Nuevo usuario</label>
+                  <input type="text" id="new-user" placeholder="Ej. directorfaro" required />
+                </div>
+                <div class="field">
+                  <label for="new-pass">Nueva contraseña fuerte (mín. 8 caracteres)</label>
+                  <input type="password" id="new-pass" placeholder="Usa letras, números y símbolos" minlength="8" required />
+                </div>
+                <button type="submit" class="btn-gradient">Generar Hash Seguro</button>
+              </form>
+              <div id="hash-output-box" class="hash-output hidden">
+                <label>Tu nuevo <code>adminAuthHash</code>:</label>
+                <code id="hash-result"></code>
+                <button type="button" id="copy-hash-btn" class="btn-ghost sm">Copiar Hash</button>
               </div>
-              <div class="field">
-                <label for="res-badge">Etiqueta / Formato</label>
-                <input type="text" id="res-badge" placeholder="Ej. Video 1080p • Drive" maxlength="40" />
-              </div>
             </div>
 
+            <div class="panel-box">
+              <h3>Sincronización en la Nube (Google Sheets)</h3>
+              <p class="panel-hint">
+                Estado actual: <strong id="cloud-status-text">Modo Local</strong>
+              </p>
+              <ul class="sec-checklist">
+                <li>✓ Autenticación con Usuario + Contraseña SHA-256 con sal</li>
+                <li>✓ Protección anti fuerza bruta (bloqueo de 30 s tras 5 intentos)</li>
+                <li>✓ Cierre automático por inactividad (30 minutos)</li>
+                <li>✓ Sin botón público de Admin en el encabezado del portal</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL EDITOR DE RECURSO CON VISTA PREVIA EN VIVO
+       ============================================================ -->
+  <div id="editor-modal" class="editor-modal hidden" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+    <div class="editor-backdrop" id="editor-backdrop"></div>
+    <div class="editor-dialog">
+      <div class="editor-head">
+        <h3 id="editor-title">Publicar Nuevo Recurso</h3>
+        <button type="button" id="editor-close" class="icon-close" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="editor-split">
+        <form id="resource-form" class="stack-form" novalidate>
+          <input type="hidden" id="res-id" />
+
+          <div class="field">
+            <label for="res-title">Título *</label>
+            <input type="text" id="res-title" placeholder="Ej. 100 Adventistas Dijeron" maxlength="90" required />
+          </div>
+
+          <div class="field-2">
             <div class="field">
-              <label for="res-url">Enlace principal (Google Drive, YouTube, GitHub o Web)</label>
-              <input type="url" id="res-url" placeholder="https://drive.google.com/... o https://youtu.be/..." />
+              <label for="res-cat">Categoría *</label>
+              <select id="res-cat">
+                <option value="cantos">🎵 Cantos Tema</option>
+                <option value="apps">💻 Apps y Programas</option>
+                <option value="juegos">🎮 Juegos Bíblicos</option>
+                <option value="clubes">🏕️ Clubes</option>
+                <option value="multimedia">🎨 Multimedia</option>
+              </select>
             </div>
-
-            <div class="field-row">
-              <div class="field">
-                <label for="res-url-label">Texto del botón</label>
-                <input type="text" id="res-url-label" placeholder="Ej. Descargar Gratis" maxlength="32" />
-              </div>
-              <div class="field">
-                <label for="res-cover-preset">Portada rápida</label>
-                <select id="res-cover-preset"></select>
-              </div>
-            </div>
-
             <div class="field">
-              <label for="res-cover-custom">O pega una URL de imagen de portada propia (opcional)</label>
-              <input type="url" id="res-cover-custom" placeholder="https://... (si lo dejas vacío usa la portada rápida)" />
+              <label for="res-badge">Etiqueta / Formato</label>
+              <input type="text" id="res-badge" placeholder="Ej. Video 1080p • Gratis" maxlength="40" />
             </div>
+          </div>
 
+          <div class="field">
+            <label for="res-url">Enlace (Drive, YouTube, GitHub o Web de pago)</label>
+            <input type="url" id="res-url" placeholder="https://..." />
+          </div>
+
+          <div class="field-2">
             <div class="field">
-              <label for="res-desc">Descripción *</label>
-              <textarea id="res-desc" rows="3" placeholder="Explica brevemente qué incluye y cómo ayuda a los jóvenes o la iglesia..." maxlength="360" required></textarea>
+              <label for="res-url-label">Texto del botón</label>
+              <input type="text" id="res-url-label" placeholder="Ej. Descargar Gratis" maxlength="32" />
             </div>
+            <div class="field">
+              <label for="res-cover-preset">Portada rápida</label>
+              <select id="res-cover-preset"></select>
+            </div>
+          </div>
 
-            <label class="checkbox-row">
+          <div class="field">
+            <label for="res-cover-custom">Imagen de portada personalizada (URL opcional)</label>
+            <input type="url" id="res-cover-custom" placeholder="https://..." />
+          </div>
+
+          <div class="field">
+            <label for="res-desc">Descripción *</label>
+            <textarea id="res-desc" rows="3" placeholder="Explica qué incluye y cómo usarlo en la iglesia..." maxlength="360" required></textarea>
+          </div>
+
+          <div class="toggle-box">
+            <label class="chk">
               <input type="checkbox" id="res-featured" />
-              <span>Mostrar en <strong>Recursos Destacados ★</strong> en la portada</span>
+              <span>Destacar en portada ★</span>
             </label>
-
-            <div class="field-row">
-              <label class="checkbox-row">
-                <input type="checkbox" id="res-forsale" />
-                <span>Recurso <strong>En Venta / Premium</strong></span>
-              </label>
-              <div class="field">
-                <label for="res-price">Precio (si está en venta)</label>
-                <input type="text" id="res-price" placeholder="Ej. $250 MXN o Consultar precio" maxlength="28" />
-              </div>
-            </div>
-
-            <button type="submit" id="save-res-btn" class="btn-gold">Guardar Recurso</button>
-          </form>
-        </div>
-
-        <!-- Lista de Recursos publicados -->
-        <div class="card list-card">
-          <div class="card-head">
-            <h2>Recursos Publicados</h2>
-            <button type="button" id="refresh-btn" class="btn-outline-sm">↻ Actualizar</button>
+            <label class="chk">
+              <input type="checkbox" id="res-forsale" />
+              <span>En Venta / Licencia Pro</span>
+            </label>
           </div>
-          <div id="admin-res-list" class="admin-res-list"></div>
-        </div>
-      </section>
 
-      <!-- VISTA 2: SUGERENCIAS -->
-      <section id="view-suggestions" class="card hidden">
-        <div class="card-head">
-          <h2>Sugerencias enviadas por los jóvenes</h2>
-          <button type="button" id="refresh-sug-btn" class="btn-outline-sm">↻ Actualizar</button>
+          <div class="field hidden" id="price-field-wrap">
+            <label for="res-price">Precio mostrado</label>
+            <input type="text" id="res-price" placeholder="Ej. $250 MXN o Consultar precio" maxlength="28" />
+          </div>
+
+          <div class="editor-footer">
+            <button type="button" id="editor-cancel" class="btn-ghost">Cancelar</button>
+            <button type="submit" id="save-res-btn" class="btn-gradient">Guardar Recurso</button>
+          </div>
+        </form>
+
+        <!-- Vista previa en vivo -->
+        <div class="live-preview-pane">
+          <span class="preview-label">VISTA PREVIA EN TIEMPO REAL</span>
+          <div id="live-card-preview" class="preview-card-box"></div>
         </div>
-        <div id="admin-sug-list" class="sug-list"></div>
-      </section>
-    </main>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="site-config.js?v=1.1"></script>
-  <script src="admin.js?v=1.1"></script>
+  <script src="site-config.js?v=2.0"></script>
+  <script src="admin.js?v=2.0"></script>
 </body>
 </html>

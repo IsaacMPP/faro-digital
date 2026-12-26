@@ -7,6 +7,7 @@
 
   let resources = [];
   let activeCategory = "all";
+  let activePrice = "all";
   let searchQuery = "";
 
   const toastEl = document.getElementById("toast");
@@ -31,17 +32,15 @@
   function hydrateBrand() {
     document.querySelectorAll("[data-bind]").forEach((el) => {
       const k = el.getAttribute("data-bind");
-      if (k === "heroHeadline" && CFG.heroHeadline) {
-        const parts = CFG.heroHeadline.split("para ");
-        if (parts.length === 2) {
-          el.innerHTML = `${escapeHtml(parts[0])}para <span>${escapeHtml(parts[1])}</span>`;
-        } else {
-          el.textContent = CFG.heroHeadline;
-        }
-      } else if (CFG[k]) {
-        el.textContent = CFG[k];
-      }
+      if (CFG[k]) el.textContent = CFG[k];
     });
+
+    const qWrap = document.getElementById("quick-chips");
+    if (qWrap && Array.isArray(CFG.quickSearches)) {
+      qWrap.innerHTML = CFG.quickSearches
+        .map((term) => `<button type="button" class="q-chip" data-quick="${escapeHtml(term)}">${escapeHtml(term)}</button>`)
+        .join("");
+    }
   }
 
   function getCategoryInfo(id) {
@@ -57,9 +56,14 @@
     return m ? m[1] : null;
   }
 
-  /* =====================================================================
-     ESTRELLAS LIGERAS A 60 FPS
-     ===================================================================== */
+  function buildSalesWhatsAppUrl(item) {
+    const phone = String(CFG.whatsappSalesNumber || "").replace(/\D/g, "");
+    const priceInfo = item.price && item.price !== "Consultar precio" ? ` (${item.price})` : "";
+    const msg = `¡Hola! Me interesa adquirir *${item.title}*${priceInfo} que vi en *${CFG.brandName || "Faro Digital"}*. ¿Me podrías dar información para obtenerlo?`;
+    const enc = encodeURIComponent(msg);
+    return phone ? `https://wa.me/${phone}?text=${enc}` : `https://wa.me/?text=${enc}`;
+  }
+
   function initStars() {
     const canvas = document.getElementById("stars-canvas");
     if (!canvas) return;
@@ -75,23 +79,23 @@
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = w < 640 ? 45 : 85;
+      const count = w < 640 ? 40 : 75;
       stars = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
         r: Math.random() * 1.4 + 0.4,
-        a: Math.random() * 0.5 + 0.15,
+        a: Math.random() * 0.45 + 0.12,
         p: Math.random() * Math.PI * 2,
-        hue: Math.random() > 0.3 ? 44 : 200
+        hue: Math.random() > 0.4 ? 198 : 44
       }));
     }
 
     function draw(ts) {
       ctx.clearRect(0, 0, w, h);
-      const sy = (window.scrollY || 0) * 0.08;
+      const sy = (window.scrollY || 0) * 0.06;
       for (const s of stars) {
         const y = ((s.y - sy) % h + h) % h;
-        const tw = 0.55 + 0.45 * Math.sin(ts * 0.0016 + s.p);
+        const tw = 0.55 + 0.45 * Math.sin(ts * 0.0015 + s.p);
         ctx.fillStyle = `hsla(${s.hue}, 90%, 82%, ${(s.a * tw).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(s.x, y, s.r, 0, Math.PI * 2);
@@ -105,9 +109,6 @@
     requestAnimationFrame(draw);
   }
 
-  /* =====================================================================
-     CARGA DE RECURSOS (NUBE GOOGLE SHEETS + LOCAL + DEFAULT)
-     ===================================================================== */
   function readLocalResources() {
     try {
       const saved = JSON.parse(localStorage.getItem(RES_STORAGE_KEY) || "null");
@@ -117,11 +118,9 @@
   }
 
   async function loadResources() {
-    // 1. Mostrar inmediatamente local / default para velocidad cero-espera
     resources = readLocalResources();
     renderEverything();
 
-    // 2. Si hay backendUrl en Google Sheets, sincronizar lista en vivo
     const backend = (CFG.backendUrl || "").trim();
     if (!backend) return;
     try {
@@ -135,15 +134,40 @@
     } catch (_) {}
   }
 
-  /* =====================================================================
-     RENDERIZADO DE TARJETAS, FILTROS Y DESTACADOS
-     ===================================================================== */
-  function buildSalesWhatsAppUrl(item) {
-    const phone = String(CFG.whatsappSalesNumber || "").replace(/\D/g, "");
-    const priceInfo = item.price && item.price !== "Consultar precio" ? ` (${item.price})` : "";
-    const msg = `¡Hola! Me interesa adquirir *${item.title}*${priceInfo} que vi en *${CFG.brandName || "Faro Digital"}*. ¿Me podrías dar información para obtenerlo?`;
-    const enc = encodeURIComponent(msg);
-    return phone ? `https://wa.me/${phone}?text=${enc}` : `https://wa.me/?text=${enc}`;
+  function renderHeroSpotlight() {
+    const box = document.getElementById("hero-spotlight");
+    if (!box) return;
+    const star = resources.find((r) => r.forSale) || resources.find((r) => r.featured) || resources[0];
+    if (!star) return;
+
+    const isForSale = Boolean(star.forSale);
+    const ctaHref = isForSale ? (star.url || buildSalesWhatsAppUrl(star)) : (star.url || "#catalogo");
+    const ctaClass = isForSale ? "btn-card-sale" : "btn-card-main";
+    const ctaLabel = star.urlLabel || (isForSale ? "Comprar / Pedir Info" : "Abrir Recurso");
+    const pill = isForSale ? `★ Destacado • ${star.price || "En Venta"}` : "★ Recurso Destacado";
+
+    box.innerHTML = `
+      <div class="spotlight-inner">
+        <div class="spotlight-thumb" data-open="${escapeHtml(star.id)}">
+          <span class="spotlight-pill">${escapeHtml(pill)}</span>
+          <img src="${escapeHtml(star.cover || "assets/images/cover_juegos.jpg")}" alt="${escapeHtml(star.title)}" />
+        </div>
+        <div class="spotlight-body">
+          <div class="spotlight-kicker">${escapeHtml(star.badge || "Recomendado")}</div>
+          <h2>${escapeHtml(star.title)}</h2>
+          <p>${escapeHtml(star.description)}</p>
+          <div class="res-actions">
+            <a class="${ctaClass}" href="${escapeHtml(ctaHref)}" ${ctaHref.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(ctaLabel)} ↗</a>
+            <button type="button" class="btn-icon-sq" data-open="${escapeHtml(star.id)}" title="Vista previa" aria-label="Vista previa">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   function buildCardHtml(item) {
@@ -151,21 +175,21 @@
     const hasUrl = Boolean((item.url || "").trim());
     const isForSale = Boolean(item.forSale);
     const cover = item.cover || "assets/images/cover_multimedia.jpg";
-    const btnLabel = item.urlLabel || (isForSale ? "Comprar / Pedir Info" : (item.category === "cantos" ? "Ver / Descargar" : "Abrir Recurso"));
+    const btnLabel = item.urlLabel || (isForSale ? "Comprar / Pedir Info" : "Abrir / Descargar");
     const priceTag = isForSale ? (item.price ? `En Venta • ${item.price}` : "En Venta") : "";
 
-    let mainActionHtml = "";
+    let mainAction = "";
     if (isForSale) {
       const targetHref = hasUrl ? item.url : buildSalesWhatsAppUrl(item);
-      mainActionHtml = `<a class="btn-card-sale" href="${escapeHtml(targetHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(btnLabel)} ↗</a>`;
+      mainAction = `<a class="btn-card-sale" href="${escapeHtml(targetHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(btnLabel)} ↗</a>`;
     } else if (hasUrl) {
-      mainActionHtml = `<a class="btn-card-main" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(btnLabel)} ↗</a>`;
+      mainAction = `<a class="btn-card-main" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(btnLabel)} ↗</a>`;
     } else {
-      mainActionHtml = `<button type="button" class="btn-card-soon" data-open="${escapeHtml(item.id)}">Ver detalles</button>`;
+      mainAction = `<button type="button" class="btn-card-soon" data-open="${escapeHtml(item.id)}">Ver detalles</button>`;
     }
 
     return `
-      <article class="res-card ${item.featured ? "is-featured" : ""}" data-id="${escapeHtml(item.id)}">
+      <article class="res-card" data-id="${escapeHtml(item.id)}">
         <div class="res-thumb" data-open="${escapeHtml(item.id)}">
           <img src="${escapeHtml(cover)}" alt="${escapeHtml(item.title)}" loading="lazy" />
           <div class="res-thumb-grad"></div>
@@ -177,12 +201,12 @@
           <span class="res-cat-tag">${escapeHtml(cat.icon)} ${escapeHtml(cat.label)}</span>
         </div>
         <div class="res-body">
-          <span class="res-badge-line">${escapeHtml(item.badge || (isForSale ? "Edición Premium" : "Recurso Gratuito"))}</span>
+          <span class="res-badge-line">${escapeHtml(item.badge || (isForSale ? "Edición Pro" : "Gratis"))}</span>
           <h3 class="res-title" data-open="${escapeHtml(item.id)}">${escapeHtml(item.title)}</h3>
           <p class="res-desc">${escapeHtml(item.description)}</p>
           <div class="res-actions">
-            ${mainActionHtml}
-            <button type="button" class="btn-icon-sq" data-open="${escapeHtml(item.id)}" title="Ver detalles y vista previa" aria-label="Ver detalles">
+            ${mainAction}
+            <button type="button" class="btn-icon-sq" data-open="${escapeHtml(item.id)}" title="Ver detalles" aria-label="Ver detalles">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
                 <circle cx="12" cy="12" r="3" />
@@ -220,7 +244,7 @@
   }
 
   function renderFeatured() {
-    const grid = document.getElementById("featured-grid");
+    const grid = document.getElementById("featured-bento");
     const section = document.getElementById("destacados");
     if (!grid || !section) return;
     const feat = resources.filter((r) => r.featured).slice(0, 3);
@@ -241,14 +265,14 @@
     const q = searchQuery.trim().toLowerCase();
     const filtered = resources.filter((item) => {
       if (activeCategory !== "all" && item.category !== activeCategory) return false;
+      if (activePrice === "free" && item.forSale) return false;
+      if (activePrice === "sale" && !item.forSale) return false;
       if (!q) return true;
-      const hay = `${item.title} ${item.description} ${item.badge} ${item.category}`.toLowerCase();
+      const hay = `${item.title} ${item.description} ${item.badge} ${item.category} ${item.price || ""}`.toLowerCase();
       return hay.includes(q);
     });
 
-    if (countEl) {
-      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "recurso" : "recursos"}`;
-    }
+    if (countEl) countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "recurso" : "recursos"}`;
 
     if (filtered.length === 0) {
       grid.innerHTML = "";
@@ -262,13 +286,14 @@
   function renderEverything() {
     const statTotal = document.getElementById("stat-total");
     if (statTotal) statTotal.textContent = String(resources.length);
+    renderHeroSpotlight();
     renderTabs();
     renderFeatured();
     renderCatalog();
   }
 
   /* =====================================================================
-     MODAL DE DETALLE + REPRODUCTOR YOUTUBE EMBEBIDO
+     MODAL DE DETALLE
      ===================================================================== */
   const modal = document.getElementById("resource-modal");
   const modalMedia = document.getElementById("modal-media");
@@ -291,7 +316,7 @@
     }
 
     modalCat.textContent = `${cat.icon} ${cat.label}`;
-    modalBadge.textContent = item.badge || "Recurso Gratuito";
+    modalBadge.textContent = item.forSale ? `En Venta • ${item.price || "Consultar"}` : (item.badge || "Gratis");
     modalTitle.textContent = item.title;
     modalDesc.textContent = item.description;
 
@@ -303,13 +328,12 @@
       );
     } else if (item.url) {
       actions.push(
-        `<a class="btn-primary" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.urlLabel || "Abrir / Descargar")} ↗</a>`
+        `<a class="btn-card-main" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.urlLabel || "Abrir / Descargar")} ↗</a>`
       );
     } else {
-      actions.push(
-        `<span class="btn-outline">Enlace de descarga disponible próximamente</span>`
-      );
+      actions.push(`<span class="btn-outline">Enlace de descarga disponible próximamente</span>`);
     }
+
     if (item.secondaryUrl) {
       actions.push(
         `<a class="btn-outline" href="${escapeHtml(item.secondaryUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.secondaryLabel || "Recurso adicional")} ↗</a>`
@@ -335,13 +359,10 @@
     const item = resources.find((r) => r.id === id);
     if (!item) return;
     const targetUrl = item.url || window.location.href;
-    const text = `Mira este recurso gratuito en *${CFG.brandName || "Faro Digital"}*:\n\n✨ *${item.title}*\n${item.description}\n\n🔗 ${targetUrl}`;
+    const text = `Mira este recurso en *${CFG.brandName || "Faro Digital"}*:\n\n✨ *${item.title}*\n${item.description}\n\n🔗 ${targetUrl}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   }
 
-  /* =====================================================================
-     FORMULARIO DE SUGERENCIAS
-     ===================================================================== */
   function setupSuggestForm() {
     const form = document.getElementById("suggest-form");
     const feedback = document.getElementById("sug-feedback");
@@ -388,13 +409,32 @@
     });
   }
 
-  /* =====================================================================
-     EVENTOS E INICIALIZACIÓN
-     ===================================================================== */
   function setupEvents() {
     const navbar = document.getElementById("navbar");
     window.addEventListener("scroll", () => {
-      if (navbar) navbar.classList.toggle("scrolled", window.scrollY > 30);
+      if (navbar) navbar.classList.toggle("scrolled", window.scrollY > 24);
+    }, { passive: true });
+
+    // Spotlight cursor en tarjetas y tilt 3D en tarjeta Hero
+    const spotlightCard = document.getElementById("hero-spotlight");
+    if (spotlightCard) {
+      spotlightCard.addEventListener("pointermove", (e) => {
+        const r = spotlightCard.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        spotlightCard.style.transform = `rotateX(${(-y * 9).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg)`;
+      });
+      spotlightCard.addEventListener("pointerleave", () => {
+        spotlightCard.style.transform = "";
+      });
+    }
+
+    document.addEventListener("pointermove", (e) => {
+      const card = e.target.closest(".res-card");
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
     }, { passive: true });
 
     const searchInput = document.getElementById("search-input");
@@ -416,6 +456,25 @@
       });
     }
 
+    // Atajo Ctrl+K para buscar rápido
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInput?.focus();
+      }
+      if (e.key === "Escape") closeModal();
+    });
+
+    document.getElementById("quick-chips")?.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-quick]");
+      if (!chip || !searchInput) return;
+      searchInput.value = chip.getAttribute("data-quick");
+      searchQuery = searchInput.value;
+      clearBtn?.classList.remove("hidden");
+      renderCatalog();
+      document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" });
+    });
+
     document.getElementById("category-tabs")?.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-cat]");
       if (!btn) return;
@@ -424,11 +483,22 @@
       renderCatalog();
     });
 
+    document.querySelectorAll(".pf-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pf-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activePrice = btn.getAttribute("data-price") || "all";
+        renderCatalog();
+      });
+    });
+
     document.getElementById("reset-filters-btn")?.addEventListener("click", () => {
       activeCategory = "all";
+      activePrice = "all";
       searchQuery = "";
       if (searchInput) searchInput.value = "";
       clearBtn?.classList.add("hidden");
+      document.querySelectorAll(".pf-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-price") === "all"));
       renderTabs();
       renderCatalog();
     });
@@ -447,9 +517,6 @@
 
     document.getElementById("modal-close")?.addEventListener("click", closeModal);
     document.getElementById("modal-backdrop")?.addEventListener("click", closeModal);
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeModal();
-    });
   }
 
   window.addEventListener("DOMContentLoaded", () => {

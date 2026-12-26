@@ -2,27 +2,34 @@
  * =====================================================================
  * CONFIGURACIÓN GENERAL — FARO DIGITAL (PORTAL DE RECURSOS JA)
  * =====================================================================
- * Puedes cambiar el nombre de la marca, PIN del Panel Admin, WhatsApp
- * de ventas o conectar tu enlace de Google Apps Script (backendUrl).
+ * Seguridad: La contraseña NUNCA se guarda en texto plano. Solo se
+ * almacena el hash SHA-256 con sal (adminAuthHash). Puedes generar un
+ * nuevo hash desde la pestaña "Seguridad" dentro de admin.html.
  */
 window.PORTAL_CONFIG = {
   brandName: "Faro Digital",
-  brandTagline: "Recursos Creativos para Jóvenes, Clubes y Cabinas Adventistas",
+  brandTagline: "Plataforma Creativa para Jóvenes, Clubes y Cabinas",
   brandVerse: "«Vosotros sois la luz del mundo» — Mateo 5:14",
-  heroHeadline: "Herramientas, Cantos y Recursos para Encender tu Iglesia",
+  heroHeadline: "Recursos modernos para encender tu iglesia",
   heroSubtitle:
-    "Un espacio creado para jóvenes, directivos de clubes y equipos de cabina: encuentra cantos tema, programas de proyección, juegos bíblicos y material profesional listo para usar.",
+    "Cantos tema en HD, software de proyección para cabinas, juegos bíblicos interactivos y material visual diseñado para la nueva generación.",
 
-  // PIN de acceso para admin.html (cámbialo al que prefieras)
-  adminPin: "2027",
+  // Seguridad de acceso a admin.html (SHA-256 con sal — cero contraseñas en texto plano)
+  authSalt: "FaroDigital::JA::v2::9xK4m",
+  adminAuthHash: "bd29d3ff6c4184289100c38c9a46c0529c3d43ae0b0bc7e99db5303a0a0d2b48",
+  maxLoginAttempts: 5,
+  lockoutSeconds: 30,
+  sessionTimeoutMinutes: 30,
 
-  // Número de WhatsApp para consultas y compras (con código de país sin +, ej. "529831234567")
+  // Número de WhatsApp para consultas y ventas (con código de país sin +, ej. "529831234567")
   whatsappSalesNumber: "",
 
-  // URL de Google Apps Script Web App (para guardar/editar recursos desde cualquier celular o PC)
+  // URL de Google Apps Script Web App (para sincronizar recursos y sugerencias en la nube)
   backendUrl: "",
 
-  // Portadas rápidas pre-incluidas para elegir al subir un recurso nuevo en el Panel Admin
+  // Chips de búsqueda rápida en el Hero
+  quickSearches: ["100 Adventistas", "Proyecciones", "Discípulo 13", "Camporee", "Worship"],
+
   presetCovers: [
     { label: "Cantos Tema & Adoración", value: "assets/images/cover_cantos.jpg" },
     { label: "Apps y Cabina Multimedia", value: "assets/images/cover_apps.jpg" },
@@ -40,7 +47,6 @@ window.PORTAL_CONFIG = {
     { id: "multimedia", label: "Multimedia", icon: "🎨" }
   ],
 
-  // Catálogo inicial limpio (sin JA Office Suite ni invitaciones privadas de iglesia)
   defaultResources: [
     {
       id: "res-100-adventistas",
@@ -51,7 +57,7 @@ window.PORTAL_CONFIG = {
       price: "Consultar precio",
       featured: true,
       description:
-        "Dinámica bíblica juvenil profesional al estilo programa de televisión para sociedades de jóvenes, congresos, retiros y campamentos. Incluye rondas editables, puntajes en vivo, sonidos oficiales y tablero listo para proyectar en pantalla gigante.",
+        "Dinámica bíblica juvenil profesional al estilo programa de televisión para sociedades de jóvenes, congresos, retiros y campamentos. Incluye rondas editables, puntajes en vivo, efectos de sonido y tablero listo para pantalla gigante.",
       url: "",
       urlLabel: "Comprar / Pedir Info",
       secondaryUrl: "",

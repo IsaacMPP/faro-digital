@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#040914" />
-  <title>Faro Digital | Recursos Creativos para Jóvenes, Clubes y Cabinas</title>
-  <meta name="description" content="Descarga gratis cantos tema, programas de proyección para cabina, juegos bíblicos, recursos de clubes y material audiovisual para jóvenes de la iglesia." />
+  <meta name="theme-color" content="#050816" />
+  <title>Faro Digital | Plataforma Creativa de Recursos para Jóvenes y Cabinas</title>
+  <meta name="description" content="Cantos tema en HD, programas de proyección para cabina, juegos bíblicos interactivos y material creativo para jóvenes y clubes de iglesia." />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Faro Digital — Recursos para Jóvenes, Clubes y Cabinas" />
-  <meta property="og:description" content="Cantos tema, apps de proyección, juegos bíblicos y material gratuito para tu iglesia." />
+  <meta property="og:title" content="Faro Digital — Recursos Modernos para Jóvenes y Cabinas" />
+  <meta property="og:description" content="Cantos tema, apps de proyección, juegos bíblicos y herramientas creativas para tu iglesia." />
   <meta property="og:url" content="https://isaacmpp.github.io/faro-digital/" />
   <meta property="og:image" content="https://isaacmpp.github.io/faro-digital/assets/images/faro_hero_bg.jpg" />
 
@@ -17,48 +17,58 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=1.1" />
+  <link rel="stylesheet" href="styles.css?v=2.0" />
 </head>
 <body>
 
-  <!-- Fondo atmosférico continuo (cero cortes entre secciones) -->
-  <div class="ambient-bg" aria-hidden="true">
-    <div class="glow-orb orb-1"></div>
-    <div class="glow-orb orb-2"></div>
+  <!-- Malla atmosférica moderna (60fps, cero blur pesado) -->
+  <div class="mesh-bg" aria-hidden="true">
+    <div class="mesh-grid"></div>
+    <div class="mesh-spot spot-cyan"></div>
+    <div class="mesh-spot spot-gold"></div>
+    <div class="mesh-spot spot-indigo"></div>
   </div>
   <canvas id="stars-canvas" aria-hidden="true"></canvas>
 
-  <!-- Barra de navegación -->
+  <!-- Barra de navegación flotante estilo cápsula moderna -->
   <header class="navbar" id="navbar">
-    <div class="container nav-inner">
-      <a href="#inicio" class="brand-lockup">
-        <span class="brand-beacon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+    <div class="container">
+      <div class="nav-pill">
+        <a href="#inicio" class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+            </svg>
+          </span>
+          <span class="brand-texts">
+            <strong data-bind="brandName">Faro Digital</strong>
+            <small>Studio &amp; Recursos JA</small>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Navegación principal">
+          <a href="#destacados">Destacados</a>
+          <a href="#catalogo">Explorar</a>
+          <a href="#ministerios">Ministerios</a>
+          <a href="#sugerir">Pedir Recurso</a>
+        </nav>
+
+        <a href="#catalogo" class="nav-cta">
+          <span>Explorar</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
           </svg>
-        </span>
-        <span class="brand-texts">
-          <strong data-bind="brandName">Faro Digital</strong>
-          <small>Recursos JA &amp; Cabina</small>
-        </span>
-      </a>
-
-      <nav class="nav-links" aria-label="Secciones">
-        <a href="#destacados">Destacados</a>
-        <a href="#catalogo">Catálogo</a>
-        <a href="#sugerir">Pedir Recurso</a>
-      </nav>
-
-      <a href="admin.html" class="nav-admin-btn">Subir / Admin</a>
+        </a>
+      </div>
     </div>
   </header>
 
   <main>
 
     <!-- ============================================================
-         HERO CINEMATOGRÁFICO CON BUSCADOR EN VIVO
+         HERO MODERNO ASIMÉTRICO + SPOTLIGHT 3D INTERACTIVO
          ============================================================ -->
     <section id="inicio" class="hero">
       <div class="hero-media-mask" aria-hidden="true">
@@ -66,132 +76,219 @@
         <div class="hero-scrim"></div>
       </div>
 
-      <div class="container hero-content">
-        <div class="hero-badge">
-          <span class="live-dot"></span>
-          <span data-bind="brandTagline">Recursos Creativos para Jóvenes, Clubes y Cabinas Adventistas</span>
+      <div class="container hero-grid">
+        <div class="hero-left">
+          <div class="hero-tag">
+            <span class="pulse-dot"></span>
+            <span data-bind="brandTagline">Plataforma Creativa para Jóvenes, Clubes y Cabinas</span>
+          </div>
+
+          <h1 class="hero-title" id="hero-title">
+            Recursos modernos para <span class="text-gradient">encender tu iglesia</span>
+          </h1>
+
+          <p class="hero-sub" data-bind="heroSubtitle">
+            Cantos tema en HD, software de proyección para cabinas, juegos bíblicos interactivos y material visual diseñado para la nueva generación.
+          </p>
+
+          <!-- Buscador Command Palette -->
+          <div class="search-shell">
+            <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="7" />
+              <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              placeholder="Busca cantos tema, programas, juegos bíblicos..."
+              autocomplete="off"
+            />
+            <kbd class="search-kbd">Ctrl K</kbd>
+            <button type="button" id="clear-search-btn" class="clear-btn hidden" aria-label="Limpiar búsqueda">✕</button>
+          </div>
+
+          <!-- Chips de búsqueda rápida -->
+          <div class="quick-chips" id="quick-chips"></div>
+
+          <!-- Métricas compactas -->
+          <div class="hero-metrics">
+            <div class="metric-item">
+              <strong id="stat-total">0</strong>
+              <span>Recursos listos</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+              <strong id="stat-categories">5</strong>
+              <span>Categorías</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+              <strong>Gratis &amp; Pro</strong>
+              <span>Para tu iglesia</span>
+            </div>
+          </div>
         </div>
 
-        <h1 class="hero-title" data-bind="heroHeadline">
-          Herramientas, Cantos y Recursos para <span>Encender tu Iglesia</span>
-        </h1>
-
-        <p class="hero-sub" data-bind="heroSubtitle">
-          Un espacio gratuito creado para jóvenes, directivos de clubes y equipos de cabina: descarga cantos tema, programas de proyección, juegos bíblicos y material listo para usar.
-        </p>
-
-        <!-- Buscador Principal -->
-        <div class="hero-search-box">
-          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="7" />
-            <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
-          </svg>
-          <input
-            type="search"
-            id="search-input"
-            placeholder="Buscar cantos tema, programas de cabina, juegos bíblicos..."
-            autocomplete="off"
-          />
-          <button type="button" id="clear-search-btn" class="clear-btn hidden" aria-label="Limpiar búsqueda">✕</button>
-        </div>
-
-        <!-- Métricas en vivo del portal -->
-        <div class="hero-stats">
-          <div class="h-stat">
-            <strong id="stat-total">0</strong>
-            <span>Recursos publicados</span>
-          </div>
-          <div class="h-stat">
-            <strong id="stat-categories">5</strong>
-            <span>Categorías activas</span>
-          </div>
-          <div class="h-stat">
-            <strong>Gratis &amp; Pro</strong>
-            <span>Material listo para iglesia</span>
-          </div>
+        <!-- Tarjeta Flotante 3D del Recurso Estrella -->
+        <div class="hero-right">
+          <div id="hero-spotlight" class="spotlight-card"></div>
         </div>
       </div>
     </section>
 
     <!-- ============================================================
-         SECCIÓN DESTACADOS (LOS IMPRESCINDIBLES)
+         MARQUEE DINÁMICO JUVENIL
          ============================================================ -->
-    <section id="destacados" class="section featured-section">
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-track">
+        <span>✦ CANTOS TEMA HD</span>
+        <span>✦ APPS PARA CABINA</span>
+        <span>✦ JUEGOS BÍBLICOS PRO</span>
+        <span>✦ SOCIEDAD DE JÓVENES</span>
+        <span>✦ CLUBES Y CAMPOREES</span>
+        <span>✦ MULTIMEDIA CREATIVA</span>
+        <span>✦ CANTOS TEMA HD</span>
+        <span>✦ APPS PARA CABINA</span>
+        <span>✦ JUEGOS BÍBLICOS PRO</span>
+        <span>✦ SOCIEDAD DE JÓVENES</span>
+        <span>✦ CLUBES Y CAMPOREES</span>
+        <span>✦ MULTIMEDIA CREATIVA</span>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         DESTACADOS EN BENTO GRID MODERNO
+         ============================================================ -->
+    <section id="destacados" class="section">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="eyebrow">SELECCIÓN PRINCIPAL</span>
-            <h2 class="section-title">Recursos <span>Destacados</span></h2>
+            <span class="eyebrow">SELECCIÓN DESTACADA</span>
+            <h2 class="section-title">Lo más buscado por las <span class="text-gradient">iglesias</span></h2>
           </div>
-          <a href="#catalogo" class="see-all-link">Ver todo el catálogo ↓</a>
+          <a href="#catalogo" class="link-arrow">Explorar biblioteca completa →</a>
         </div>
 
-        <div id="featured-grid" class="featured-grid"></div>
+        <div id="featured-bento" class="featured-bento"></div>
       </div>
     </section>
 
     <!-- ============================================================
-         CATÁLOGO COMPLETO CON FILTROS POR CATEGORÍA
+         CATÁLOGO COMPLETO CON FILTROS, TIPO (GRATIS/VENTA) Y VISTA
          ============================================================ -->
-    <section id="catalogo" class="section catalog-section">
+    <section id="catalogo" class="section">
       <div class="container">
-        <div class="catalog-top">
+        <div class="catalog-header">
           <div>
-            <span class="eyebrow">BIBLIOTECA ABIERTA</span>
-            <h2 class="section-title">Explora por <span>Categoría</span></h2>
+            <span class="eyebrow">BIBLIOTECA CREATIVA</span>
+            <h2 class="section-title">Explora todos los <span class="text-gradient">recursos</span></h2>
           </div>
-          <span id="results-count" class="results-pill">0 recursos</span>
+          <div class="catalog-controls">
+            <div class="price-filter" role="group" aria-label="Filtrar por tipo">
+              <button type="button" class="pf-btn active" data-price="all">Todos</button>
+              <button type="button" class="pf-btn" data-price="free">Gratis</button>
+              <button type="button" class="pf-btn" data-price="sale">En Venta</button>
+            </div>
+            <span id="results-count" class="results-badge">0 recursos</span>
+          </div>
         </div>
 
-        <!-- Píldoras de filtro -->
-        <div id="category-tabs" class="category-tabs" role="tablist" aria-label="Filtrar recursos por categoría"></div>
+        <div id="category-tabs" class="category-tabs" role="tablist"></div>
 
-        <!-- Cuadrícula de recursos -->
         <div id="catalog-grid" class="catalog-grid"></div>
 
         <div id="empty-catalog" class="empty-catalog hidden">
-          <p class="empty-title">No encontramos resultados con ese filtro</p>
-          <p class="empty-sub">Prueba buscando otra palabra o cambia la categoría a «Todos».</p>
-          <button type="button" id="reset-filters-btn" class="btn-outline">Ver todos los recursos</button>
+          <p class="empty-title">No encontramos recursos con esos filtros</p>
+          <p class="empty-sub">Intenta buscar otra palabra o vuelve a mostrar toda la biblioteca.</p>
+          <button type="button" id="reset-filters-btn" class="btn-outline">Restablecer filtros</button>
         </div>
       </div>
     </section>
 
     <!-- ============================================================
-         SECCIÓN PEDIR / SUGERIR UN RECURSO PARA LA IGLESIA
+         BENTO DE MINISTERIOS (PROPÓSITO DEL PORTAL)
          ============================================================ -->
-    <section id="sugerir" class="section suggest-section">
+    <section id="ministerios" class="section">
       <div class="container">
-        <div class="suggest-card">
-          <div class="suggest-copy">
-            <span class="eyebrow">CONSTRUIMOS JUNTOS</span>
-            <h2 class="section-title">¿Necesitas un canto, juego o recurso para tu <span>iglesia</span>?</h2>
+        <div class="section-head centered">
+          <span class="eyebrow">DISEÑADO CON PROPÓSITO</span>
+          <h2 class="section-title">Hecho para potenciar cada <span class="text-gradient">ministerio</span></h2>
+        </div>
+
+        <div class="ministry-bento">
+          <article class="ministry-tile">
+            <div class="m-icon m-cyan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M8 21h8M12 17v4" />
+              </svg>
+            </div>
+            <h3>Cabinas Multimedia</h3>
+            <p>Programas rápidos, estables y visuales pensados para que los encargados de proyección sirvan sin estrés en cada culto.</p>
+          </article>
+
+          <article class="ministry-tile">
+            <div class="m-icon m-gold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+            </div>
+            <h3>Sociedad de Jóvenes</h3>
+            <p>Cantos tema con tipografía moderna y juegos bíblicos de alta energía que conectan con adolescentes y jóvenes de hoy.</p>
+          </article>
+
+          <article class="ministry-tile">
+            <div class="m-icon m-indigo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2l3 7h7l-5.5 4.2 2 7L12 16l-6.5 4.2 2-7L2 9h7l3-7z" />
+              </svg>
+            </div>
+            <h3>Clubes y Campamentos</h3>
+            <p>Herramientas, dinámicas y recursos audiovisuales creados para Aventureros, Conquistadores y Guías Mayores.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         BUZÓN DE SUGERENCIAS
+         ============================================================ -->
+    <section id="sugerir" class="section">
+      <div class="container">
+        <div class="suggest-panel">
+          <div class="suggest-left">
+            <span class="eyebrow">COMUNIDAD ABIERTA</span>
+            <h2 class="section-title">¿Qué recurso te gustaría ver <span class="text-gradient">próximamente</span>?</h2>
             <p>
-              Si buscas un canto tema específico, una dinámica bíblica para tu sociedad de jóvenes o una herramienta para cabina, déjanos tu sugerencia y la revisaremos para subirla al portal.
+              Pídenos un canto tema, una dinámica bíblica para tu próximo sábado juvenil o una función especial para cabina. Revisamos todas las ideas desde nuestro estudio.
             </p>
-            <p class="suggest-verse" data-bind="brandVerse">«Vosotros sois la luz del mundo» — Mateo 5:14</p>
+            <div class="verse-chip" data-bind="brandVerse">«Vosotros sois la luz del mundo» — Mateo 5:14</div>
           </div>
 
           <form id="suggest-form" class="suggest-form" novalidate>
-            <div class="field">
-              <label for="sug-name">Tu nombre o iglesia</label>
-              <input type="text" id="sug-name" placeholder="Ej. Sociedad de Jóvenes / Tu nombre" maxlength="60" required />
+            <div class="field-grid">
+              <div class="field">
+                <label for="sug-name">Tu nombre o iglesia</label>
+                <input type="text" id="sug-name" placeholder="Ej. Jóvenes Iglesia Central" maxlength="60" required />
+              </div>
+              <div class="field">
+                <label for="sug-cat">Categoría</label>
+                <select id="sug-cat">
+                  <option value="Cantos Tema">Canto Tema</option>
+                  <option value="Apps y Programas">App o Programa</option>
+                  <option value="Juegos Bíblicos">Juego Bíblico</option>
+                  <option value="Clubes">Clubes</option>
+                  <option value="Multimedia">Multimedia</option>
+                </select>
+              </div>
             </div>
             <div class="field">
-              <label for="sug-cat">Categoría</label>
-              <select id="sug-cat">
-                <option value="Cantos Tema">Canto Tema</option>
-                <option value="Apps y Programas">App o Programa</option>
-                <option value="Juegos Bíblicos">Juego Bíblico</option>
-                <option value="Clubes e Invitaciones">Clubes / Invitación</option>
-                <option value="Multimedia">Multimedia / Gráficos</option>
-              </select>
+              <label for="sug-detail">Cuéntanos tu idea o necesidad</label>
+              <textarea id="sug-detail" rows="3" placeholder="Describe el canto, juego o herramienta que ayudaría a tu iglesia..." maxlength="320" required></textarea>
             </div>
-            <div class="field">
-              <label for="sug-detail">¿Qué recurso te gustaría encontrar aquí?</label>
-              <textarea id="sug-detail" rows="3" placeholder="Cuéntanos qué canto, juego o herramienta te ayudaría..." maxlength="320" required></textarea>
-            </div>
-            <button type="submit" id="sug-submit-btn" class="btn-primary">Enviar Sugerencia</button>
+            <button type="submit" class="btn-gradient">Enviar Sugerencia</button>
             <span id="sug-feedback" class="sug-feedback" role="status" aria-live="polite"></span>
           </form>
         </div>
@@ -200,26 +297,34 @@
 
   </main>
 
-  <!-- FOOTER -->
+  <!-- FOOTER LIMPIO -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div class="footer-brand">
-        <strong data-bind="brandName">Faro Digital</strong>
-        <p data-bind="brandTagline">Recursos Creativos para Jóvenes, Clubes y Cabinas Adventistas</p>
+      <div class="footer-top">
+        <div class="footer-brand">
+          <strong data-bind="brandName">Faro Digital</strong>
+          <p data-bind="brandTagline">Plataforma Creativa para Jóvenes, Clubes y Cabinas</p>
+        </div>
+        <div class="footer-logos">
+          <img src="assets/logos/logo_iasd_white.png" alt="Iglesia Adventista del Séptimo Día" class="f-logo f-iasd" />
+          <img src="assets/logos/logo_ja_outlined.png" alt="Jóvenes Adventistas" class="f-logo f-ja" />
+          <img src="assets/logos/badge_guias_mayores.png" alt="Guías Mayores" class="f-logo f-gm" />
+        </div>
       </div>
-      <div class="footer-logos">
-        <img src="assets/logos/logo_iasd_white.png" alt="Iglesia Adventista del Séptimo Día" class="f-logo f-iasd" />
-        <img src="assets/logos/logo_ja_outlined.png" alt="Jóvenes Adventistas" class="f-logo f-ja" />
-        <img src="assets/logos/badge_guias_mayores.png" alt="Guías Mayores" class="f-logo f-gm" />
-      </div>
-      <div class="footer-bottom">
-        <span>Material compartido gratuitamente para bendecir a los jóvenes y las iglesias locales.</span>
-        <a href="admin.html" class="footer-admin">Acceso Administrador</a>
+      <div class="footer-bar">
+        <span>Hecho con dedicación para impulsar el ministerio juvenil y multimedia.</span>
+        <a href="admin.html" class="admin-stealth-link" title="Acceso de administración" aria-label="Acceso de administración">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="11" width="16" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 018 0v4" />
+          </svg>
+          <span>Studio</span>
+        </a>
       </div>
     </div>
   </footer>
 
-  <!-- MODAL DE DETALLE / REPRODUCTOR YOUTUBE / DESCARGA -->
+  <!-- MODAL DE DETALLE / REPRODUCTOR YOUTUBE -->
   <div id="resource-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-backdrop" id="modal-backdrop"></div>
     <div class="modal-sheet">
@@ -227,8 +332,8 @@
       <div id="modal-media" class="modal-media"></div>
       <div class="modal-body">
         <div class="modal-meta">
-          <span id="modal-cat" class="cat-chip">Categoría</span>
-          <span id="modal-badge" class="badge-chip">Gratis</span>
+          <span id="modal-cat" class="chip-cat">Categoría</span>
+          <span id="modal-badge" class="chip-badge">Recurso</span>
         </div>
         <h3 id="modal-title" class="modal-title">Título</h3>
         <p id="modal-desc" class="modal-desc"></p>
@@ -239,7 +344,7 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="site-config.js?v=1.1"></script>
-  <script src="app.js?v=1.1"></script>
+  <script src="site-config.js?v=2.0"></script>
+  <script src="app.js?v=2.0"></script>
 </body>
 </html>

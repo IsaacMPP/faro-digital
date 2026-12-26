@@ -9,7 +9,7 @@
  * 4. Pega la URL "/exec" en "backendUrl" dentro de site-config.js.
  */
 
-const ADMIN_PIN = "2027";
+const ADMIN_AUTH_HASH = "bd29d3ff6c4184289100c38c9a46c0529c3d43ae0b0bc7e99db5303a0a0d2b48";
 const RES_SHEET = "Recursos";
 const SUG_SHEET = "Sugerencias";
 
@@ -65,7 +65,8 @@ function doGet(e) {
   }
 
   if (action === "suggestions") {
-    if (pin !== ADMIN_PIN) return jsonOut({ ok: false, error: "PIN inválido" });
+    const auth = (e && e.parameter && e.parameter.auth) || "";
+    if (String(auth).toLowerCase() !== ADMIN_AUTH_HASH) return jsonOut({ ok: false, error: "No autorizado" });
     const sh = getSheet(SUG_SHEET, ["id", "name", "category", "detail", "createdAt"]);
     const rows = sh.getDataRange().getValues();
     const list = [];
@@ -97,8 +98,8 @@ function doPost(e) {
       return jsonOut({ ok: true });
     }
 
-    if (String(body.pin || "") !== ADMIN_PIN) {
-      return jsonOut({ ok: false, error: "PIN inválido" });
+    if (String(body.auth || "").toLowerCase() !== ADMIN_AUTH_HASH) {
+      return jsonOut({ ok: false, error: "No autorizado" });
     }
 
     const sh = getSheet(RES_SHEET, [
