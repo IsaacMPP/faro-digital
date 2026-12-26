@@ -2,7 +2,7 @@
   "use strict";
 
   const CFG = window.PORTAL_CONFIG || {};
-  const RES_STORAGE_KEY = "faro_digital_resources_v1";
+  const RES_STORAGE_KEY = "faro_digital_resources_v2";
   const SUG_STORAGE_KEY = "faro_digital_suggestions_v1";
 
   let resources = [];
@@ -138,30 +138,50 @@
   /* =====================================================================
      RENDERIZADO DE TARJETAS, FILTROS Y DESTACADOS
      ===================================================================== */
+  function buildSalesWhatsAppUrl(item) {
+    const phone = String(CFG.whatsappSalesNumber || "").replace(/\D/g, "");
+    const priceInfo = item.price && item.price !== "Consultar precio" ? ` (${item.price})` : "";
+    const msg = `¡Hola! Me interesa adquirir *${item.title}*${priceInfo} que vi en *${CFG.brandName || "Faro Digital"}*. ¿Me podrías dar información para obtenerlo?`;
+    const enc = encodeURIComponent(msg);
+    return phone ? `https://wa.me/${phone}?text=${enc}` : `https://wa.me/?text=${enc}`;
+  }
+
   function buildCardHtml(item) {
     const cat = getCategoryInfo(item.category);
     const hasUrl = Boolean((item.url || "").trim());
+    const isForSale = Boolean(item.forSale);
     const cover = item.cover || "assets/images/cover_multimedia.jpg";
-    const btnLabel = item.urlLabel || (item.category === "cantos" ? "Ver / Descargar" : "Abrir Recurso");
+    const btnLabel = item.urlLabel || (isForSale ? "Comprar / Pedir Info" : (item.category === "cantos" ? "Ver / Descargar" : "Abrir Recurso"));
+    const priceTag = isForSale ? (item.price ? `En Venta • ${item.price}` : "En Venta") : "";
+
+    let mainActionHtml = "";
+    if (isForSale) {
+      const targetHref = hasUrl ? item.url : buildSalesWhatsAppUrl(item);
+      mainActionHtml = `<a class="btn-card-sale" href="${escapeHtml(targetHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(btnLabel)} ↗</a>`;
+    } else if (hasUrl) {
+      mainActionHtml = `<a class="btn-card-main" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(btnLabel)} ↗</a>`;
+    } else {
+      mainActionHtml = `<button type="button" class="btn-card-soon" data-open="${escapeHtml(item.id)}">Ver detalles</button>`;
+    }
 
     return `
       <article class="res-card ${item.featured ? "is-featured" : ""}" data-id="${escapeHtml(item.id)}">
         <div class="res-thumb" data-open="${escapeHtml(item.id)}">
           <img src="${escapeHtml(cover)}" alt="${escapeHtml(item.title)}" loading="lazy" />
           <div class="res-thumb-grad"></div>
-          ${item.featured ? `<span class="res-star-tag">★ Destacado</span>` : ""}
+          ${
+            isForSale
+              ? `<span class="res-sale-tag">${escapeHtml(priceTag)}</span>`
+              : (item.featured ? `<span class="res-star-tag">★ Destacado</span>` : "")
+          }
           <span class="res-cat-tag">${escapeHtml(cat.icon)} ${escapeHtml(cat.label)}</span>
         </div>
         <div class="res-body">
-          <span class="res-badge-line">${escapeHtml(item.badge || "Recurso Gratuito")}</span>
+          <span class="res-badge-line">${escapeHtml(item.badge || (isForSale ? "Edición Premium" : "Recurso Gratuito"))}</span>
           <h3 class="res-title" data-open="${escapeHtml(item.id)}">${escapeHtml(item.title)}</h3>
           <p class="res-desc">${escapeHtml(item.description)}</p>
           <div class="res-actions">
-            ${
-              hasUrl
-                ? `<a class="btn-card-main" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(btnLabel)} ↗</a>`
-                : `<button type="button" class="btn-card-soon" data-open="${escapeHtml(item.id)}">Ver detalles</button>`
-            }
+            ${mainActionHtml}
             <button type="button" class="btn-icon-sq" data-open="${escapeHtml(item.id)}" title="Ver detalles y vista previa" aria-label="Ver detalles">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
@@ -276,7 +296,12 @@
     modalDesc.textContent = item.description;
 
     const actions = [];
-    if (item.url) {
+    if (item.forSale) {
+      const buyHref = item.url || buildSalesWhatsAppUrl(item);
+      actions.push(
+        `<a class="btn-card-sale" href="${escapeHtml(buyHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.urlLabel || "Comprar / Pedir Info por WhatsApp")} ↗</a>`
+      );
+    } else if (item.url) {
       actions.push(
         `<a class="btn-primary" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.urlLabel || "Abrir / Descargar")} ↗</a>`
       );

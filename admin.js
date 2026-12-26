@@ -2,7 +2,7 @@
   "use strict";
 
   const CFG = window.PORTAL_CONFIG || {};
-  const RES_STORAGE_KEY = "faro_digital_resources_v1";
+  const RES_STORAGE_KEY = "faro_digital_resources_v2";
   const SUG_STORAGE_KEY = "faro_digital_suggestions_v1";
   const SESSION_KEY = "faro_digital_admin_ok";
 
@@ -190,6 +190,8 @@
     document.getElementById("res-url-label").value = item.urlLabel || "";
     document.getElementById("res-desc").value = item.description || "";
     document.getElementById("res-featured").checked = Boolean(item.featured);
+    document.getElementById("res-forsale").checked = Boolean(item.forSale);
+    document.getElementById("res-price").value = item.price || "";
 
     const presets = (CFG.presetCovers || []).map((p) => p.value);
     if (presets.includes(item.cover)) {
@@ -277,6 +279,8 @@
         cover: customCover || presetCover,
         description,
         featured: document.getElementById("res-featured").checked,
+        forSale: document.getElementById("res-forsale").checked,
+        price: document.getElementById("res-price").value.trim(),
         createdAt: new Date().toISOString()
       };
 

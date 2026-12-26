@@ -37,7 +37,7 @@ function doGet(e) {
   if (action === "resources") {
     const sh = getSheet(RES_SHEET, [
       "id", "title", "category", "badge", "featured",
-      "description", "url", "urlLabel", "secondaryUrl", "secondaryLabel", "cover", "createdAt"
+      "description", "url", "urlLabel", "secondaryUrl", "secondaryLabel", "cover", "createdAt", "forSale", "price"
     ]);
     const rows = sh.getDataRange().getValues();
     const list = [];
@@ -56,7 +56,9 @@ function doGet(e) {
         secondaryUrl: String(r[8] || ""),
         secondaryLabel: String(r[9] || ""),
         cover: String(r[10] || ""),
-        createdAt: String(r[11] || "")
+        createdAt: String(r[11] || ""),
+        forSale: r[12] === true || String(r[12]).toUpperCase() === "TRUE",
+        price: String(r[13] || "")
       });
     }
     return jsonOut({ ok: true, resources: list });
@@ -101,7 +103,7 @@ function doPost(e) {
 
     const sh = getSheet(RES_SHEET, [
       "id", "title", "category", "badge", "featured",
-      "description", "url", "urlLabel", "secondaryUrl", "secondaryLabel", "cover", "createdAt"
+      "description", "url", "urlLabel", "secondaryUrl", "secondaryLabel", "cover", "createdAt", "forSale", "price"
     ]);
 
     if (body.action === "upsertResource" && body.resource) {
@@ -109,7 +111,7 @@ function doPost(e) {
       const rowData = [
         r.id, r.title, r.category, r.badge, Boolean(r.featured),
         r.description, r.url, r.urlLabel, r.secondaryUrl || "", r.secondaryLabel || "",
-        r.cover, r.createdAt || new Date().toISOString()
+        r.cover, r.createdAt || new Date().toISOString(), Boolean(r.forSale), r.price || ""
       ];
       const rows = sh.getDataRange().getValues();
       for (let i = 1; i < rows.length; i++) {

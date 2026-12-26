@@ -544,6 +544,45 @@ main, footer { position: relative; z-index: 4; }
   text-transform: uppercase;
 }
 
+.res-sale-tag {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.3rem 0.76rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #27D366 0%, #159A46 100%);
+  color: #FFFFFF;
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 18px rgba(21, 154, 70, 0.45);
+}
+
+.btn-card-sale {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.68rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(114, 245, 168, 0.5);
+  background: linear-gradient(135deg, #27D366 0%, #169C49 100%);
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 0.2s, transform 0.2s;
+}
+
+.btn-card-sale:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
 .res-cat-tag {
   position: absolute;
   top: 0.75rem;
