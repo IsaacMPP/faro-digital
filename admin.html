@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#040914" />
+  <title>Panel Admin | Faro Digital</title>
+  <link rel="icon" type="image/png" href="assets/logos/logo_ja_outlined.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="admin.css?v=1.0" />
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true"></div>
+
+  <!-- PANTALLA PIN -->
+  <section id="pin-screen" class="pin-screen">
+    <div class="pin-card">
+      <div class="pin-icon" aria-hidden="true">✦</div>
+      <p class="eyebrow">ADMINISTRACIÓN DE RECURSOS</p>
+      <h1 data-bind="brandName">Faro Digital</h1>
+      <p class="pin-sub">Ingresa tu PIN para subir, editar o administrar los recursos del portal.</p>
+
+      <form id="pin-form" class="pin-form" novalidate>
+        <label for="pin-input">PIN de Administrador</label>
+        <input type="password" id="pin-input" inputmode="numeric" placeholder="••••" maxlength="12" autocomplete="off" required />
+        <span id="pin-error" class="pin-error" role="alert"></span>
+        <button type="submit" class="btn-gold">Entrar al Panel</button>
+      </form>
+
+      <a href="index.html" class="back-link">← Volver al portal</a>
+    </div>
+  </section>
+
+  <!-- PANEL PRINCIPAL -->
+  <div id="admin-app" class="admin-app hidden">
+    <header class="admin-header">
+      <div class="header-inner">
+        <div class="header-title">
+          <span class="beacon-dot">✦</span>
+          <div>
+            <h1>Panel Admin — <span data-bind="brandName">Faro Digital</span></h1>
+            <p>Gestiona cantos tema, programas, juegos bíblicos y sugerencias de los jóvenes</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="sync-badge" class="sync-badge sync-local">Modo Local</span>
+          <a href="index.html" class="btn-outline">Ver Portal</a>
+          <button type="button" id="logout-btn" class="btn-outline">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <div id="cloud-notice" class="cloud-notice hidden">
+        <strong>Modo Local activo:</strong> Los recursos que agregues aquí se guardan en este navegador. Para que se publiquen en vivo para <em>todos</em> los jóvenes desde cualquier celular, conecta <code>google-apps-script.gs</code> en Google Sheets y pega la URL <code>/exec</code> en <code>backendUrl</code> dentro de <code>site-config.js</code>.
+      </div>
+
+      <!-- Pestañas principales -->
+      <div class="main-tabs">
+        <button type="button" class="mtab active" data-mtab="resources">📚 Recursos (<span id="count-res">0</span>)</button>
+        <button type="button" class="mtab" data-mtab="suggestions">💡 Sugerencias (<span id="count-sug">0</span>)</button>
+      </div>
+
+      <!-- VISTA 1: RECURSOS -->
+      <section id="view-resources" class="admin-grid">
+        <!-- Formulario Crear / Editar -->
+        <div class="card form-card">
+          <div class="card-head">
+            <h2 id="form-heading">Publicar Nuevo Recurso</h2>
+            <button type="button" id="cancel-edit-btn" class="btn-text hidden">Cancelar edición</button>
+          </div>
+
+          <form id="resource-form" class="res-form" novalidate>
+            <input type="hidden" id="res-id" />
+
+            <div class="field">
+              <label for="res-title">Título del recurso *</label>
+              <input type="text" id="res-title" placeholder="Ej. Discípulo 13 — Canto Tema HD" maxlength="90" required />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="res-cat">Categoría *</label>
+                <select id="res-cat">
+                  <option value="cantos">🎵 Cantos Tema</option>
+                  <option value="apps">💻 Apps y Programas</option>
+                  <option value="juegos">🎮 Juegos Bíblicos</option>
+                  <option value="clubes">🏕️ Clubes e Invitaciones</option>
+                  <option value="multimedia">🎨 Multimedia</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="res-badge">Etiqueta / Formato</label>
+                <input type="text" id="res-badge" placeholder="Ej. Video 1080p • Drive" maxlength="40" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="res-url">Enlace principal (Google Drive, YouTube, GitHub o Web)</label>
+              <input type="url" id="res-url" placeholder="https://drive.google.com/... o https://youtu.be/..." />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="res-url-label">Texto del botón</label>
+                <input type="text" id="res-url-label" placeholder="Ej. Descargar Gratis" maxlength="32" />
+              </div>
+              <div class="field">
+                <label for="res-cover-preset">Portada rápida</label>
+                <select id="res-cover-preset"></select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="res-cover-custom">O pega una URL de imagen de portada propia (opcional)</label>
+              <input type="url" id="res-cover-custom" placeholder="https://... (si lo dejas vacío usa la portada rápida)" />
+            </div>
+
+            <div class="field">
+              <label for="res-desc">Descripción *</label>
+              <textarea id="res-desc" rows="3" placeholder="Explica brevemente qué incluye y cómo ayuda a los jóvenes o la iglesia..." maxlength="360" required></textarea>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="res-featured" />
+              <span>Mostrar en <strong>Recursos Destacados ★</strong> en la portada</span>
+            </label>
+
+            <button type="submit" id="save-res-btn" class="btn-gold">Guardar Recurso</button>
+          </form>
+        </div>
+
+        <!-- Lista de Recursos publicados -->
+        <div class="card list-card">
+          <div class="card-head">
+            <h2>Recursos Publicados</h2>
+            <button type="button" id="refresh-btn" class="btn-outline-sm">↻ Actualizar</button>
+          </div>
+          <div id="admin-res-list" class="admin-res-list"></div>
+        </div>
+      </section>
+
+      <!-- VISTA 2: SUGERENCIAS -->
+      <section id="view-suggestions" class="card hidden">
+        <div class="card-head">
+          <h2>Sugerencias enviadas por los jóvenes</h2>
+          <button type="button" id="refresh-sug-btn" class="btn-outline-sm">↻ Actualizar</button>
+        </div>
+        <div id="admin-sug-list" class="sug-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="site-config.js?v=1.0"></script>
+  <script src="admin.js?v=1.0"></script>
+</body>
+</html>
